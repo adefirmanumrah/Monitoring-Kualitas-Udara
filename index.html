@@ -1,61 +1,353 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dashboard Monitoring Kualitas Udara</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<title>Dashboard Monitoring Kualitas Udara</title>
 
-  <style>
-    .dark { background:#0f172a; color:#e5e7eb; }
-    .dark .card { background:#1f2937; }
-  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+
+  font-family:Inter,sans-serif;
+
+  min-height:100vh;
+
+  transition:0.4s;
+
+}
+
+/* DARK MODE */
+
+body.dark{
+
+  background:
+  radial-gradient(circle at top left,#1e3a8a 0%,#020617 40%);
+
+  color:white;
+
+}
+
+/* LIGHT MODE */
+
+body.light{
+
+  background:#f1f5f9;
+
+  color:#0f172a;
+
+}
+
+/* CARD */
+
+.card{
+
+  border-radius:28px;
+
+  transition:0.3s;
+
+  overflow:hidden;
+
+}
+
+.dark .card{
+
+  background:
+  linear-gradient(
+    145deg,
+    rgba(15,23,42,0.96),
+    rgba(30,41,59,0.9)
+  );
+
+  border:
+  1px solid rgba(255,255,255,0.06);
+
+  box-shadow:
+  0 10px 30px rgba(0,0,0,0.35);
+
+}
+
+.light .card{
+
+  background:white;
+
+  border:
+  1px solid rgba(15,23,42,0.06);
+
+  box-shadow:
+  0 10px 30px rgba(15,23,42,0.08);
+
+}
+
+.card:hover{
+
+  transform:translateY(-3px);
+
+}
+
+/* TITLE */
+
+.main-title{
+
+  font-size:2.7rem;
+
+  font-weight:900;
+
+  background:
+  linear-gradient(to right,#38bdf8,#818cf8);
+
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+
+}
+
+/* BUTTON */
+
+.btn{
+
+  padding:12px 20px;
+
+  border-radius:16px;
+
+  border:none;
+
+  cursor:pointer;
+
+  font-weight:700;
+
+  transition:0.3s;
+
+}
+
+.btn:hover{
+  transform:scale(1.03);
+}
+
+.btn-blue{
+
+  background:#2563eb;
+
+  color:white;
+
+}
+
+.btn-gray{
+
+  background:#475569;
+
+  color:white;
+
+}
+
+/* MAP */
+
+#map{
+
+  height:430px;
+
+  border-radius:24px;
+
+  overflow:hidden;
+
+}
+
+/* STATUS */
+
+.status-dot{
+
+  width:10px;
+  height:10px;
+
+  border-radius:50%;
+
+  display:inline-block;
+
+  margin-right:5px;
+
+}
+
+/* CHART */
+
+.chart-box{
+
+  height:520px;
+
+  padding-bottom:35px;
+
+}
+
+canvas{
+
+  margin-top:20px;
+
+}
+
+/* LIGHT TEXT */
+
+.light .text-soft{
+  color:#475569;
+}
+
+.dark .text-soft{
+  color:#94a3b8;
+}
+
+</style>
+
 </head>
 
-<body class="bg-gray-100 transition-all" id="body">
+<body class="dark" id="body">
 
-<div class="max-w-6xl mx-auto p-4">
+<div class="max-w-7xl mx-auto p-5">
 
-  <!-- Header -->
-  <div class="mb-4">
-    <h1 class="text-2xl font-bold">Dashboard Monitoring Kualitas Udara</h1>
-    <p class="text-gray-500">Realtime CO & CO2 - Firebase IoT System</p>
-  </div>
+  <!-- HEADER -->
 
-  <!-- Controls -->
-  <div class="flex justify-between mb-4">
-    <button onclick="exportCSV()" class="bg-blue-600 text-white px-4 py-2 rounded">Export CSV</button>
-    <button onclick="toggleMode()" class="bg-gray-800 text-white px-4 py-2 rounded">Mode</button>
+  <div class="card p-6 mb-5">
+
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+
+      <div>
+
+        <h1 class="main-title">
+          IoT Air Monitoring Dashboard
+        </h1>
+
+        <p class="text-soft mt-2">
+          Monitoring Real Time Kualitas Udara Tanjungpinang
+        </p>
+
+      </div>
+
+      <div class="flex gap-3">
+
+        <button
+        onclick="exportCSV()"
+        class="btn btn-blue">
+
+          Export CSV
+
+        </button>
+
+        <button
+        onclick="toggleMode()"
+        class="btn btn-gray">
+
+          Mode
+
+        </button>
+
+      </div>
+
+    </div>
+
   </div>
 
   <!-- MAP -->
-  <div id="map" class="w-full h-96 rounded mb-6"></div>
 
-  <!-- CARDS -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <div class="card p-5 mb-5">
 
-    <div class="card p-4 rounded shadow" id="card1">
-      <h2>Titik 1 - Simpang Lotus</h2>
-      <p>CO: <span id="co1">0</span> ppm</p>
-      <p>CO2: <span id="co21">0</span> ppm</p>
+    <div class="flex justify-between items-center mb-4">
+
+      <h2 class="text-2xl font-bold">
+        Monitoring Map
+      </h2>
+
+      <div class="text-sm text-soft">
+
+        <span class="status-dot bg-green-500"></span>Aman
+        &nbsp;&nbsp;
+
+        <span class="status-dot bg-yellow-400"></span>Waspada
+        &nbsp;&nbsp;
+
+        <span class="status-dot bg-red-500"></span>Bahaya
+
+      </div>
+
     </div>
 
-    <div class="card p-4 rounded shadow" id="card2">
-      <h2>Titik 2 - Simpang Kota Piring</h2>
-      <p>CO: <span id="co2">0</span> ppm</p>
-      <p>CO2: <span id="co22">0</span> ppm</p>
+    <div id="map"></div>
+
+  </div>
+
+  <!-- DATA CARD -->
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+
+    <div class="card p-6">
+
+      <h2 class="text-2xl font-bold mb-5">
+        Simpang Lotus
+      </h2>
+
+      <div id="t1"></div>
+
     </div>
 
-    <div class="card p-4 rounded shadow" id="card3">
-      <h2>Titik 3 - Bundaran Pamedan</h2>
-      <p>CO: <span id="co3">0</span> ppm</p>
-      <p>CO2: <span id="co23">0</span> ppm</p>
+    <div class="card p-6">
+
+      <h2 class="text-2xl font-bold mb-5">
+        Kota Piring
+      </h2>
+
+      <div id="t2"></div>
+
+    </div>
+
+    <div class="card p-6">
+
+      <h2 class="text-2xl font-bold mb-5">
+        Bundaran Pamedan
+      </h2>
+
+      <div id="t3"></div>
+
+    </div>
+
+  </div>
+
+  <!-- CHART -->
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- CO -->
+
+    <div class="card p-6 chart-box">
+
+      <h2 class="text-2xl font-bold mb-6">
+        Grafik CO Real Time Tiga Titik Lokasi
+      </h2>
+
+      <canvas id="chartCO"></canvas>
+
+    </div>
+
+    <!-- CO2 -->
+
+    <div class="card p-6 chart-box">
+
+      <h2 class="text-2xl font-bold mb-6">
+        Grafik CO₂ Real Time Tiga Titik Lokasi
+      </h2>
+
+      <canvas id="chartCO2"></canvas>
+
     </div>
 
   </div>
@@ -63,95 +355,573 @@
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC8nx7PFhWC6g99cn6JlRtFGCCbhO_Fkgc",
-  authDomain: "monitoring-kualitas-udar-dbb47.firebaseapp.com",
-  databaseURL: "https://monitoring-kualitas-udar-dbb47-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "monitoring-kualitas-udar-dbb47",
-  storageBucket: "monitoring-kualitas-udar-dbb47.firebasestorage.app",
-  messagingSenderId: "267133329698",
-  appId: "1:267133329698:web:a67aacf65d4ee073ed057b"
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* FIREBASE */
+
+const firebaseConfig={
+
+  apiKey:"AIzaSyC8nx7PFhWC6g99cn6JlRtFGCCbhO_Fkgc",
+
+  authDomain:"monitoring-kualitas-udar-dbb47.firebaseapp.com",
+
+  databaseURL:"https://monitoring-kualitas-udar-dbb47-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+  projectId:"monitoring-kualitas-udar-dbb47"
+
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+const app=initializeApp(firebaseConfig);
 
-let logData = [];
+const db=getDatabase(app);
 
-// MAP INIT
-const map = L.map('map').setView([0.9171, 104.49], 13);
+/* DATA */
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19
+let latest={
+
+  1:{co:0,co2:0},
+  2:{co:0,co2:0},
+  3:{co:0,co2:0}
+
+};
+
+let logData=[];
+
+/* MAP */
+
+const map=L.map('map').setView([0.917,104.49],13);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+  maxZoom:19
 }).addTo(map);
 
-const points = [
-  {id:1,name:"Simpang Lotus",lat:0.917110,lng:104.503827},
-  {id:2,name:"Simpang Kota Piring",lat:0.917461,lng:104.492719},
-  {id:3,name:"Bundaran Pamedan",lat:0.908022,lng:104.464373}
+/* TITIK */
+
+const points=[
+
+  {
+    id:1,
+    lat:0.917110,
+    lng:104.503827
+  },
+
+  {
+    id:2,
+    lat:0.917461,
+    lng:104.492719
+  },
+
+  {
+    id:3,
+    lat:0.908022,
+    lng:104.464373
+  }
+
 ];
 
-let markers = {};
+/* WARNA */
+
+function getStatusColor(value,type){
+
+  if(type==="co"){
+
+    return value <= 40
+    ? "#22c55e"
+    : value <= 136
+    ? "#facc15"
+    : "#ef4444";
+
+  }
+
+  return value <= 1000
+  ? "#22c55e"
+  : value <= 3500
+  ? "#facc15"
+  : "#ef4444";
+
+}
+
+/* MARKER */
+
+let coM={};
+let co2M={};
 
 points.forEach(p=>{
-  markers[p.id] = L.circleMarker([p.lat,p.lng],{
-    radius:10,color:"green",fillOpacity:0.8
-  }).addTo(map).bindPopup(p.name);
+
+  coM[p.id]=L.circleMarker(
+    [p.lat,p.lng],
+    {
+      radius:12,
+      fillOpacity:0.9,
+      weight:3,
+      color:"#ffffff"
+    }
+  ).addTo(map);
+
+  co2M[p.id]=L.circleMarker(
+    [p.lat+0.00035,p.lng+0.00035],
+    {
+      radius:7,
+      fillOpacity:0.9,
+      weight:3,
+      color:"#ffffff"
+    }
+  ).addTo(map);
+
 });
 
-function statusColor(v,type){
-  if(type=="co"){
-    if(v<=40) return "green";
-    if(v<=136) return "orange";
-    return "red";
-  }else{
-    if(v<=1000) return "green";
-    if(v<=3500) return "orange";
-    return "red";
-  }
-}
+/* MAX */
 
-function updateCard(id,co,co2){
-  const el=document.getElementById(id);
-  el.className="card p-4 rounded shadow";
-}
+const MAX = 30;
+
+/* COMMON CHART OPTION */
+
+const commonOptions={
+
+  responsive:true,
+
+  maintainAspectRatio:false,
+
+  animation:false,
+
+  plugins:{
+
+    legend:{
+
+      position:"bottom",
+
+      labels:{
+        color:"#94a3b8",
+        usePointStyle:true,
+        pointStyle:"circle",
+        padding:25
+      }
+
+    }
+
+  },
+
+  scales:{
+
+    x:{
+
+      grid:{
+        color:"rgba(255,255,255,0.05)"
+      },
+
+      ticks:{
+        color:"#94a3b8"
+      }
+
+    },
+
+    y:{
+
+      grid:{
+        color:"rgba(255,255,255,0.05)"
+      },
+
+      ticks:{
+        color:"#94a3b8"
+      }
+
+    }
+
+  }
+
+};
+
+/* CHART CO */
+
+const chartCO = new Chart(document.getElementById("chartCO"),{
+
+  type:"line",
+
+  data:{
+
+    labels:[],
+
+    datasets:[
+
+      {
+        label:"Lotus",
+        data:[],
+        borderColor:"#ff4d6d",
+        backgroundColor:"#ff4d6d",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#ff4d6d",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      },
+
+      {
+        label:"Kota Piring",
+        data:[],
+        borderColor:"#3b82f6",
+        backgroundColor:"#3b82f6",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#3b82f6",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      },
+
+      {
+        label:"Pamedan",
+        data:[],
+        borderColor:"#22c55e",
+        backgroundColor:"#22c55e",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#22c55e",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      }
+
+    ]
+
+  },
+
+  options:{
+
+    ...commonOptions,
+
+    scales:{
+
+      ...commonOptions.scales,
+
+      y:{
+
+        ...commonOptions.scales.y,
+
+        min:0,
+        max:200
+
+      }
+
+    }
+
+  }
+
+});
+
+/* CHART CO2 */
+
+const chartCO2 = new Chart(document.getElementById("chartCO2"),{
+
+  type:"line",
+
+  data:{
+
+    labels:[],
+
+    datasets:[
+
+      {
+        label:"Lotus",
+        data:[],
+        borderColor:"#ff4d6d",
+        backgroundColor:"#ff4d6d",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#ff4d6d",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      },
+
+      {
+        label:"Kota Piring",
+        data:[],
+        borderColor:"#3b82f6",
+        backgroundColor:"#3b82f6",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#3b82f6",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      },
+
+      {
+        label:"Pamedan",
+        data:[],
+        borderColor:"#22c55e",
+        backgroundColor:"#22c55e",
+        borderWidth:3,
+        fill:false,
+        tension:0.35,
+
+        pointRadius:2.5,
+        pointHoverRadius:4,
+        pointBackgroundColor:"#22c55e",
+        pointBorderColor:"#ffffff",
+        pointBorderWidth:1.5
+      }
+
+    ]
+
+  },
+
+  options:{
+
+    ...commonOptions,
+
+    scales:{
+
+      ...commonOptions.scales,
+
+      y:{
+
+        ...commonOptions.scales.y,
+
+        min:0,
+        max:5000
+
+      }
+
+    }
+
+  }
+
+});
+
+/* LISTENER */
 
 function listen(path,id){
+
   onValue(ref(db,path),(snap)=>{
+
     const d=snap.val();
-    const time=new Date().toLocaleTimeString();
 
-    document.getElementById("co"+id).innerText=d.co;
-    document.getElementById("co2"+id).innerText=d.co2;
+    latest[id]=d;
 
-    const c1=statusColor(d.co,"co");
-    const c2=statusColor(d.co2,"co2");
+    document.getElementById("t"+id).innerHTML=`
 
-    markers[id].setStyle({color:c1});
-    markers[id].bindPopup(`Titik ${id}<br>CO:${d.co}<br>CO2:${d.co2}`);
+      <div class="space-y-6">
 
-    logData.push({time,titik:id,co:d.co,co2:d.co2});
+        <!-- CO -->
+
+        <div>
+
+          <div class="flex justify-between mb-2">
+
+            <span class="font-semibold">
+              CO
+            </span>
+
+            <span class="font-bold text-lg"
+            style="color:${getStatusColor(d.co,'co')}">
+
+              ${d.co} ppm
+
+            </span>
+
+          </div>
+
+          <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden">
+
+            <div
+            style="
+            width:${Math.min(d.co,200)/200*100}%;
+            background:${getStatusColor(d.co,'co')};
+            height:100%;
+            border-radius:999px;
+            ">
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CO2 -->
+
+        <div>
+
+          <div class="flex justify-between mb-2">
+
+            <span class="font-semibold">
+              CO₂
+            </span>
+
+            <span class="font-bold text-lg"
+            style="color:${getStatusColor(d.co2,'co2')}">
+
+              ${d.co2} ppm
+
+            </span>
+
+          </div>
+
+          <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden">
+
+            <div
+            style="
+            width:${Math.min(d.co2,5000)/5000*100}%;
+            background:${getStatusColor(d.co2,'co2')};
+            height:100%;
+            border-radius:999px;
+            ">
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    `;
+
+    coM[id].setStyle({
+
+      fillColor:getStatusColor(d.co,"co"),
+      color:"#ffffff"
+
+    });
+
+    co2M[id].setStyle({
+
+      fillColor:getStatusColor(d.co2,"co2"),
+      color:"#ffffff"
+
+    });
+
   });
+
 }
 
 listen("titik1",1);
 listen("titik2",2);
 listen("titik3",3);
 
+/* REALTIME UPDATE */
+
+setInterval(()=>{
+
+  const t = new Date().toLocaleTimeString();
+
+  chartCO.data.labels.push(t);
+  chartCO2.data.labels.push(t);
+
+  chartCO.data.datasets[0].data.push(latest[1].co);
+  chartCO.data.datasets[1].data.push(latest[2].co);
+  chartCO.data.datasets[2].data.push(latest[3].co);
+
+  chartCO2.data.datasets[0].data.push(latest[1].co2);
+  chartCO2.data.datasets[1].data.push(latest[2].co2);
+  chartCO2.data.datasets[2].data.push(latest[3].co2);
+
+  if(chartCO.data.labels.length > MAX){
+
+    chartCO.data.labels.shift();
+    chartCO2.data.labels.shift();
+
+    chartCO.data.datasets.forEach(ds=>{
+      ds.data.shift();
+    });
+
+    chartCO2.data.datasets.forEach(ds=>{
+      ds.data.shift();
+    });
+
+  }
+
+  chartCO.update("none");
+  chartCO2.update("none");
+
+  logData.push({
+
+    time:t,
+    ...latest
+
+  });
+
+},1000);
+
+/* EXPORT CSV */
+
 window.exportCSV=function(){
-  let csv="Waktu,Titik,CO,CO2\n";
-  logData.forEach(r=>csv+=`${r.time},${r.titik},${r.co},${r.co2}\n`);
-  const blob=new Blob([csv],{type:"text/csv"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download="data.csv";a.click();
+
+  let csv=
+  "time,t1_co,t1_co2,t2_co,t2_co2,t3_co,t3_co2\n";
+
+  logData.forEach(r=>{
+
+    csv+=`${r.time},
+${r[1].co},
+${r[1].co2},
+${r[2].co},
+${r[2].co2},
+${r[3].co},
+${r[3].co2}\n`;
+
+  });
+
+  const blob=
+  new Blob([csv],{type:"text/csv"});
+
+  const url=
+  URL.createObjectURL(blob);
+
+  const a=
+  document.createElement("a");
+
+  a.href=url;
+
+  a.download="log.csv";
+
+  a.click();
+
 };
 
+/* TOGGLE MODE */
+
 window.toggleMode=function(){
-  document.getElementById("body").classList.toggle("dark");
+
+  const body=document.getElementById("body");
+
+  if(body.classList.contains("dark")){
+
+    body.classList.remove("dark");
+    body.classList.add("light");
+
+  }else{
+
+    body.classList.remove("light");
+    body.classList.add("dark");
+
+  }
+
 };
 
 </script>
