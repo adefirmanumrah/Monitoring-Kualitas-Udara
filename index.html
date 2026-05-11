@@ -24,50 +24,35 @@ href="https://unpkg.com/leaflet/dist/leaflet.css"/>
 }
 
 body{
-
   font-family:Inter,sans-serif;
-
   min-height:100vh;
-
   transition:0.4s;
-
 }
 
 /* DARK MODE */
 
 body.dark{
-
   background:
   radial-gradient(circle at top left,#1e3a8a 0%,#020617 40%);
-
   color:white;
-
 }
 
 /* LIGHT MODE */
 
 body.light{
-
   background:#f1f5f9;
-
   color:#0f172a;
-
 }
 
 /* CARD */
 
 .card{
-
   border-radius:28px;
-
   transition:0.3s;
-
   overflow:hidden;
-
 }
 
 .dark .card{
-
   background:
   linear-gradient(
     145deg,
@@ -80,11 +65,9 @@ body.light{
 
   box-shadow:
   0 10px 30px rgba(0,0,0,0.35);
-
 }
 
 .light .card{
-
   background:white;
 
   border:
@@ -92,21 +75,14 @@ body.light{
 
   box-shadow:
   0 10px 30px rgba(15,23,42,0.08);
-
 }
 
 .card:hover{
-
   transform:translateY(-3px);
-
 }
 
-/* TITLE */
-
 .main-title{
-
-  font-size:2.7rem;
-
+  font-size:2.6rem;
   font-weight:900;
 
   background:
@@ -114,25 +90,15 @@ body.light{
 
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
-
 }
 
-/* BUTTON */
-
 .btn{
-
   padding:12px 20px;
-
   border-radius:16px;
-
   border:none;
-
   cursor:pointer;
-
   font-weight:700;
-
   transition:0.3s;
-
 }
 
 .btn:hover{
@@ -140,65 +106,39 @@ body.light{
 }
 
 .btn-blue{
-
   background:#2563eb;
-
   color:white;
-
 }
 
 .btn-gray{
-
   background:#475569;
-
   color:white;
-
 }
-
-/* MAP */
 
 #map{
-
   height:430px;
-
+  width:100%;
   border-radius:24px;
-
   overflow:hidden;
-
+  z-index:1;
 }
-
-/* STATUS */
 
 .status-dot{
-
   width:10px;
   height:10px;
-
   border-radius:50%;
-
   display:inline-block;
-
   margin-right:5px;
-
 }
-
-/* CHART */
 
 .chart-box{
-
-  height:520px;
-
-  padding-bottom:35px;
-
+  height:500px;
 }
 
-canvas{
-
-  margin-top:20px;
-
+.chart-wrapper{
+  height:390px;
+  padding-bottom:12px;
 }
-
-/* LIGHT TEXT */
 
 .light .text-soft{
   color:#475569;
@@ -208,11 +148,135 @@ canvas{
   color:#94a3b8;
 }
 
+.input-login{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  outline:none;
+  border:none;
+  font-size:16px;
+}
+
+.dark .input-login{
+  background:#1e293b;
+  color:white;
+}
+
+.light .input-login{
+  background:#e2e8f0;
+  color:#0f172a;
+}
+
+.author-dashboard{
+  text-align:center;
+  margin-top:12px;
+  font-size:15px;
+  font-weight:600;
+  opacity:0.8;
+}
+
 </style>
 
 </head>
 
 <body class="dark" id="body">
+
+<!-- LOGIN -->
+
+<div id="loginPage"
+class="min-h-screen flex items-center justify-center p-5">
+
+  <div class="card p-8 w-full max-w-md text-center">
+
+    <!-- LOGO -->
+
+    <div class="flex justify-center items-center gap-5 mb-6">
+
+      <img 
+      src="logo-tanjungpinang.png"
+      style="
+      width:74px;
+      height:74px;
+      object-fit:contain;
+      ">
+
+      <!-- KEMENDIKBUD DIKECILKAN -->
+
+      <img 
+      src="logo-kemendikbud.png"
+      style="
+      width:52px;
+      height:52px;
+      object-fit:contain;
+      ">
+
+      <img 
+      src="logo-umrah.png"
+      style="
+      width:70px;
+      height:70px;
+      object-fit:contain;
+      ">
+
+    </div>
+
+    <h1 class="text-3xl font-black mb-2">
+
+      LOGIN DASHBOARD
+
+    </h1>
+
+    <p class="text-soft mb-6">
+
+      Sistem Monitoring Kualitas Udara
+      Kota Tanjungpinang
+
+    </p>
+
+    <div class="space-y-4">
+
+      <input
+      type="text"
+      id="username"
+      placeholder="Username"
+      class="input-login">
+
+      <input
+      type="password"
+      id="password"
+      placeholder="Password"
+      class="input-login">
+
+      <button
+      onclick="login()"
+      class="btn btn-blue w-full">
+
+        Masuk Dashboard
+
+      </button>
+
+    </div>
+
+    <div class="mt-7 text-sm text-soft">
+
+      Created By <br>
+
+      <span class="font-bold text-lg">
+
+        Ade Firman Saputera
+
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboardPage"
+style="display:none;">
 
 <div class="max-w-7xl mx-auto p-5">
 
@@ -220,39 +284,76 @@ canvas{
 
   <div class="card p-6 mb-5">
 
-    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+    <div class="flex justify-center items-center gap-6 mb-4">
 
-      <div>
+      <img 
+      src="logo-tanjungpinang.png"
+      style="
+      width:80px;
+      height:80px;
+      object-fit:contain;
+      ">
 
-        <h1 class="main-title">
-          IoT Air Monitoring Dashboard
-        </h1>
+      <!-- KEMENDIKBUD KECIL -->
 
-        <p class="text-soft mt-2">
-          Monitoring Real Time Kualitas Udara Tanjungpinang
-        </p>
+      <img 
+      src="logo-kemendikbud.png"
+      style="
+      width:56px;
+      height:56px;
+      object-fit:contain;
+      ">
+
+      <img 
+      src="logo-umrah.png"
+      style="
+      width:74px;
+      height:74px;
+      object-fit:contain;
+      ">
+
+    </div>
+
+    <div class="text-center">
+
+      <h1 class="main-title">
+
+        IoT Air Monitoring Dashboard
+
+      </h1>
+
+      <p class="text-soft mt-2">
+
+        Monitoring Real Time Kualitas Udara
+        Kota Tanjungpinang
+
+      </p>
+
+      <div class="author-dashboard text-soft">
+
+        Created By Ade Firman Saputera
 
       </div>
 
-      <div class="flex gap-3">
+    </div>
 
-        <button
-        onclick="exportCSV()"
-        class="btn btn-blue">
+    <div class="flex justify-center gap-3 mt-5">
 
-          Export CSV
+      <button
+      onclick="exportCSV()"
+      class="btn btn-blue">
 
-        </button>
+        Export CSV
 
-        <button
-        onclick="toggleMode()"
-        class="btn btn-gray">
+      </button>
 
-          Mode
+      <button
+      onclick="toggleMode()"
+      class="btn btn-gray">
 
-        </button>
+        Mode
 
-      </div>
+      </button>
 
     </div>
 
@@ -271,9 +372,11 @@ canvas{
       <div class="text-sm text-soft">
 
         <span class="status-dot bg-green-500"></span>Aman
+
         &nbsp;&nbsp;
 
         <span class="status-dot bg-yellow-400"></span>Waspada
+
         &nbsp;&nbsp;
 
         <span class="status-dot bg-red-500"></span>Bahaya
@@ -286,38 +389,29 @@ canvas{
 
   </div>
 
-  <!-- DATA CARD -->
+  <!-- DATA -->
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
 
     <div class="card p-6">
-
       <h2 class="text-2xl font-bold mb-5">
         Simpang Lotus
       </h2>
-
       <div id="t1"></div>
-
     </div>
 
     <div class="card p-6">
-
       <h2 class="text-2xl font-bold mb-5">
         Kota Piring
       </h2>
-
       <div id="t2"></div>
-
     </div>
 
     <div class="card p-6">
-
       <h2 class="text-2xl font-bold mb-5">
         Bundaran Pamedan
       </h2>
-
       <div id="t3"></div>
-
     </div>
 
   </div>
@@ -326,27 +420,35 @@ canvas{
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-    <!-- CO -->
-
     <div class="card p-6 chart-box">
 
-      <h2 class="text-2xl font-bold mb-6">
+      <h2 class="text-2xl font-bold mb-8 text-center">
+
         Grafik CO Real Time Tiga Titik Lokasi
+
       </h2>
 
-      <canvas id="chartCO"></canvas>
+      <div class="chart-wrapper">
+
+        <canvas id="chartCO"></canvas>
+
+      </div>
 
     </div>
 
-    <!-- CO2 -->
-
     <div class="card p-6 chart-box">
 
-      <h2 class="text-2xl font-bold mb-6">
+      <h2 class="text-2xl font-bold mb-8 text-center">
+
         Grafik CO₂ Real Time Tiga Titik Lokasi
+
       </h2>
 
-      <canvas id="chartCO2"></canvas>
+      <div class="chart-wrapper">
+
+        <canvas id="chartCO2"></canvas>
+
+      </div>
 
     </div>
 
@@ -354,7 +456,10 @@ canvas{
 
 </div>
 
-<script type="module">
+</div>
+
+<!-- PART 2 -->
+ <script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -384,6 +489,63 @@ const app=initializeApp(firebaseConfig);
 
 const db=getDatabase(app);
 
+/* LOGIN */
+
+window.login=function(){
+
+  const user=
+  document.getElementById("username").value;
+
+  const pass=
+  document.getElementById("password").value;
+
+  if(
+    user==="adefirmanumrah"
+    &&
+    pass==="kualitasudarapinang"
+  ){
+
+    document.getElementById("loginPage")
+    .style.display="none";
+
+    document.getElementById("dashboardPage")
+    .style.display="block";
+
+    setTimeout(()=>{
+
+      map.invalidateSize();
+
+    },500);
+
+  }else{
+
+    alert("Username atau Password Salah");
+
+  }
+
+};
+
+/* MODE */
+
+window.toggleMode=function(){
+
+  const body=
+  document.getElementById("body");
+
+  if(body.classList.contains("dark")){
+
+    body.classList.remove("dark");
+    body.classList.add("light");
+
+  }else{
+
+    body.classList.remove("light");
+    body.classList.add("dark");
+
+  }
+
+};
+
 /* DATA */
 
 let latest={
@@ -398,12 +560,19 @@ let logData=[];
 
 /* MAP */
 
-const map=L.map('map').setView([0.917,104.49],13);
+const map=L.map('map',{
+
+  preferCanvas:true,
+  zoomAnimation:false,
+  fadeAnimation:false,
+  markerZoomAnimation:false
+
+}).setView([0.917,104.49],13);
 
 L.tileLayer(
 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 {
-  maxZoom:19
+  maxZoom:18
 }).addTo(map);
 
 /* TITIK */
@@ -430,7 +599,7 @@ const points=[
 
 ];
 
-/* WARNA */
+/* STATUS COLOR */
 
 function getStatusColor(value,type){
 
@@ -438,16 +607,20 @@ function getStatusColor(value,type){
 
     return value <= 40
     ? "#22c55e"
-    : value <= 136
+
+    : value <= 100
     ? "#facc15"
+
     : "#ef4444";
 
   }
 
   return value <= 1000
   ? "#22c55e"
+
   : value <= 3500
   ? "#facc15"
+
   : "#ef4444";
 
 }
@@ -481,11 +654,11 @@ points.forEach(p=>{
 
 });
 
-/* MAX */
+/* CHART */
 
-const MAX = 30;
+const MAX=30;
 
-/* COMMON CHART OPTION */
+/* COMMON */
 
 const commonOptions={
 
@@ -502,10 +675,12 @@ const commonOptions={
       position:"bottom",
 
       labels:{
+
         color:"#94a3b8",
         usePointStyle:true,
         pointStyle:"circle",
         padding:25
+
       }
 
     }
@@ -516,24 +691,24 @@ const commonOptions={
 
     x:{
 
-      grid:{
-        color:"rgba(255,255,255,0.05)"
-      },
-
       ticks:{
         color:"#94a3b8"
+      },
+
+      grid:{
+        color:"rgba(255,255,255,0.05)"
       }
 
     },
 
     y:{
 
-      grid:{
-        color:"rgba(255,255,255,0.05)"
-      },
-
       ticks:{
         color:"#94a3b8"
+      },
+
+      grid:{
+        color:"rgba(255,255,255,0.05)"
       }
 
     }
@@ -544,7 +719,8 @@ const commonOptions={
 
 /* CHART CO */
 
-const chartCO = new Chart(document.getElementById("chartCO"),{
+const chartCO=new Chart(
+document.getElementById("chartCO"),{
 
   type:"line",
 
@@ -560,14 +736,9 @@ const chartCO = new Chart(document.getElementById("chartCO"),{
         borderColor:"#ff4d6d",
         backgroundColor:"#ff4d6d",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#ff4d6d",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       },
 
       {
@@ -576,14 +747,9 @@ const chartCO = new Chart(document.getElementById("chartCO"),{
         borderColor:"#3b82f6",
         backgroundColor:"#3b82f6",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#3b82f6",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       },
 
       {
@@ -592,14 +758,9 @@ const chartCO = new Chart(document.getElementById("chartCO"),{
         borderColor:"#22c55e",
         backgroundColor:"#22c55e",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#22c55e",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       }
 
     ]
@@ -631,7 +792,8 @@ const chartCO = new Chart(document.getElementById("chartCO"),{
 
 /* CHART CO2 */
 
-const chartCO2 = new Chart(document.getElementById("chartCO2"),{
+const chartCO2=new Chart(
+document.getElementById("chartCO2"),{
 
   type:"line",
 
@@ -647,14 +809,9 @@ const chartCO2 = new Chart(document.getElementById("chartCO2"),{
         borderColor:"#ff4d6d",
         backgroundColor:"#ff4d6d",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#ff4d6d",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       },
 
       {
@@ -663,14 +820,9 @@ const chartCO2 = new Chart(document.getElementById("chartCO2"),{
         borderColor:"#3b82f6",
         backgroundColor:"#3b82f6",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#3b82f6",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       },
 
       {
@@ -679,14 +831,9 @@ const chartCO2 = new Chart(document.getElementById("chartCO2"),{
         borderColor:"#22c55e",
         backgroundColor:"#22c55e",
         borderWidth:3,
-        fill:false,
         tension:0.35,
-
-        pointRadius:2.5,
-        pointHoverRadius:4,
-        pointBackgroundColor:"#22c55e",
-        pointBorderColor:"#ffffff",
-        pointBorderWidth:1.5
+        pointRadius:2,
+        pointHoverRadius:4
       }
 
     ]
@@ -737,7 +884,9 @@ function listen(path,id){
           <div class="flex justify-between mb-2">
 
             <span class="font-semibold">
+
               CO
+
             </span>
 
             <span class="font-bold text-lg"
@@ -756,7 +905,6 @@ function listen(path,id){
             width:${Math.min(d.co,200)/200*100}%;
             background:${getStatusColor(d.co,'co')};
             height:100%;
-            border-radius:999px;
             ">
             </div>
 
@@ -771,7 +919,9 @@ function listen(path,id){
           <div class="flex justify-between mb-2">
 
             <span class="font-semibold">
+
               CO₂
+
             </span>
 
             <span class="font-bold text-lg"
@@ -790,7 +940,6 @@ function listen(path,id){
             width:${Math.min(d.co2,5000)/5000*100}%;
             background:${getStatusColor(d.co2,'co2')};
             height:100%;
-            border-radius:999px;
             ">
             </div>
 
@@ -824,11 +973,12 @@ listen("titik1",1);
 listen("titik2",2);
 listen("titik3",3);
 
-/* REALTIME UPDATE */
+/* UPDATE REALTIME */
 
 setInterval(()=>{
 
-  const t = new Date().toLocaleTimeString();
+  const t=
+  new Date().toLocaleTimeString();
 
   chartCO.data.labels.push(t);
   chartCO2.data.labels.push(t);
@@ -841,17 +991,17 @@ setInterval(()=>{
   chartCO2.data.datasets[1].data.push(latest[2].co2);
   chartCO2.data.datasets[2].data.push(latest[3].co2);
 
-  if(chartCO.data.labels.length > MAX){
+  if(chartCO.data.labels.length>MAX){
 
     chartCO.data.labels.shift();
     chartCO2.data.labels.shift();
 
-    chartCO.data.datasets.forEach(ds=>{
-      ds.data.shift();
+    chartCO.data.datasets.forEach(d=>{
+      d.data.shift();
     });
 
-    chartCO2.data.datasets.forEach(ds=>{
-      ds.data.shift();
+    chartCO2.data.datasets.forEach(d=>{
+      d.data.shift();
     });
 
   }
@@ -901,26 +1051,6 @@ ${r[3].co2}\n`;
   a.download="log.csv";
 
   a.click();
-
-};
-
-/* TOGGLE MODE */
-
-window.toggleMode=function(){
-
-  const body=document.getElementById("body");
-
-  if(body.classList.contains("dark")){
-
-    body.classList.remove("dark");
-    body.classList.add("light");
-
-  }else{
-
-    body.classList.remove("light");
-    body.classList.add("dark");
-
-  }
 
 };
 
