@@ -193,25 +193,25 @@ class="min-h-screen flex items-center justify-center p-5">
     <div class="flex justify-center items-center gap-5 mb-6">
 
       <img 
-      src="logo-tanjungpinang.png"
+      src="assets/logo-tanjungpinang.png"
       style="
       width:74px;
       height:74px;
       object-fit:contain;
       ">
 
-      <!-- KEMENDIKBUD DIKECILKAN -->
+      <!-- KEMENDIKBUD -->
 
       <img 
-      src="logo-kemendikbud.png"
+      src="assets/logo-kemendikbud.png"
       style="
-      width:52px;
-      height:52px;
+      width:60px;
+      height:60px;
       object-fit:contain;
       ">
 
       <img 
-      src="logo-umrah.png"
+      src="assets/logo-umrah.png"
       style="
       width:70px;
       height:70px;
@@ -287,25 +287,23 @@ style="display:none;">
     <div class="flex justify-center items-center gap-6 mb-4">
 
       <img 
-      src="logo-tanjungpinang.png"
+      src="assets/logo-tanjungpinang.png"
       style="
       width:80px;
       height:80px;
       object-fit:contain;
       ">
 
-      <!-- KEMENDIKBUD KECIL -->
-
       <img 
-      src="logo-kemendikbud.png"
+      src="assets/logo-kemendikbud.png"
       style="
-      width:56px;
-      height:56px;
+      width:64px;
+      height:64px;
       object-fit:contain;
       ">
 
       <img 
-      src="logo-umrah.png"
+      src="assets/logo-umrah.png"
       style="
       width:74px;
       height:74px;
@@ -389,7 +387,8 @@ style="display:none;">
 
   </div>
 
-  <!-- DATA -->
+<!-- PART 2 -->
+   <!-- DATA -->
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
 
@@ -458,8 +457,7 @@ style="display:none;">
 
 </div>
 
-<!-- PART 2 -->
- <script type="module">
+<script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -575,8 +573,6 @@ L.tileLayer(
   maxZoom:18
 }).addTo(map);
 
-/* TITIK */
-
 const points=[
 
   {
@@ -598,8 +594,6 @@ const points=[
   }
 
 ];
-
-/* STATUS COLOR */
 
 function getStatusColor(value,type){
 
@@ -624,8 +618,6 @@ function getStatusColor(value,type){
   : "#ef4444";
 
 }
-
-/* MARKER */
 
 let coM={};
 let co2M={};
@@ -654,11 +646,10 @@ points.forEach(p=>{
 
 });
 
+/* PART 3 */
 /* CHART */
 
 const MAX=30;
-
-/* COMMON */
 
 const commonOptions={
 
