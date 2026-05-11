@@ -1,63 +1,160 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="id">
 <head>
-  <title>Monitoring Udara</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Monitoring Kualitas Udara</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <style>
+    .dark { background:#0f172a; color:#e5e7eb; }
+    .dark .card { background:#1f2937; }
+  </style>
 </head>
 
-<body style="font-family: Arial; background:#f0f2f5;">
+<body class="bg-gray-100 transition-all" id="body">
 
-<h1 align="center">
-Monitoring Kualitas Udara
-</h1>
+<div class="max-w-6xl mx-auto p-4">
 
-<h3 align="center">
-3 Titik Kota Tanjungpinang
-</h3>
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="text-2xl font-bold">Dashboard Monitoring Kualitas Udara</h1>
+    <p class="text-gray-500">Realtime CO & CO2 - Firebase IoT System</p>
+  </div>
 
-<div style="
-background:white;
-padding:20px;
-margin:20px;
-border-radius:15px;
-">
+  <!-- Controls -->
+  <div class="flex justify-between mb-4">
+    <button onclick="exportCSV()" class="bg-blue-600 text-white px-4 py-2 rounded">Export CSV</button>
+    <button onclick="toggleMode()" class="bg-gray-800 text-white px-4 py-2 rounded">Mode</button>
+  </div>
 
-<h2>Titik 1</h2>
+  <!-- MAP -->
+  <div id="map" class="w-full h-96 rounded mb-6"></div>
 
-<p>CO : 20 ppm 🟢</p>
+  <!-- CARDS -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-<p>CO2 : 450 ppm 🟢</p>
+    <div class="card p-4 rounded shadow" id="card1">
+      <h2>Titik 1 - Simpang Lotus</h2>
+      <p>CO: <span id="co1">0</span> ppm</p>
+      <p>CO2: <span id="co21">0</span> ppm</p>
+    </div>
 
-</div>
+    <div class="card p-4 rounded shadow" id="card2">
+      <h2>Titik 2 - Simpang Kota Piring</h2>
+      <p>CO: <span id="co2">0</span> ppm</p>
+      <p>CO2: <span id="co22">0</span> ppm</p>
+    </div>
 
-<div style="
-background:white;
-padding:20px;
-margin:20px;
-border-radius:15px;
-">
+    <div class="card p-4 rounded shadow" id="card3">
+      <h2>Titik 3 - Bundaran Pamedan</h2>
+      <p>CO: <span id="co3">0</span> ppm</p>
+      <p>CO2: <span id="co23">0</span> ppm</p>
+    </div>
 
-<h2>Titik 2</h2>
-
-<p>CO : 40 ppm 🟡</p>
-
-<p>CO2 : 900 ppm 🟡</p>
-
-</div>
-
-<div style="
-background:white;
-padding:20px;
-margin:20px;
-border-radius:15px;
-">
-
-<h2>Titik 3</h2>
-
-<p>CO : 70 ppm 🔴</p>
-
-<p>CO2 : 1500 ppm 🔴</p>
+  </div>
 
 </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC8nx7PFhWC6g99cn6JlRtFGCCbhO_Fkgc",
+  authDomain: "monitoring-kualitas-udar-dbb47.firebaseapp.com",
+  databaseURL: "https://monitoring-kualitas-udar-dbb47-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "monitoring-kualitas-udar-dbb47",
+  storageBucket: "monitoring-kualitas-udar-dbb47.firebasestorage.app",
+  messagingSenderId: "267133329698",
+  appId: "1:267133329698:web:a67aacf65d4ee073ed057b"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let logData = [];
+
+// MAP INIT
+const map = L.map('map').setView([0.9171, 104.49], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19
+}).addTo(map);
+
+const points = [
+  {id:1,name:"Simpang Lotus",lat:0.917110,lng:104.503827},
+  {id:2,name:"Simpang Kota Piring",lat:0.917461,lng:104.492719},
+  {id:3,name:"Bundaran Pamedan",lat:0.908022,lng:104.464373}
+];
+
+let markers = {};
+
+points.forEach(p=>{
+  markers[p.id] = L.circleMarker([p.lat,p.lng],{
+    radius:10,color:"green",fillOpacity:0.8
+  }).addTo(map).bindPopup(p.name);
+});
+
+function statusColor(v,type){
+  if(type=="co"){
+    if(v<=40) return "green";
+    if(v<=136) return "orange";
+    return "red";
+  }else{
+    if(v<=1000) return "green";
+    if(v<=3500) return "orange";
+    return "red";
+  }
+}
+
+function updateCard(id,co,co2){
+  const el=document.getElementById(id);
+  el.className="card p-4 rounded shadow";
+}
+
+function listen(path,id){
+  onValue(ref(db,path),(snap)=>{
+    const d=snap.val();
+    const time=new Date().toLocaleTimeString();
+
+    document.getElementById("co"+id).innerText=d.co;
+    document.getElementById("co2"+id).innerText=d.co2;
+
+    const c1=statusColor(d.co,"co");
+    const c2=statusColor(d.co2,"co2");
+
+    markers[id].setStyle({color:c1});
+    markers[id].bindPopup(`Titik ${id}<br>CO:${d.co}<br>CO2:${d.co2}`);
+
+    logData.push({time,titik:id,co:d.co,co2:d.co2});
+  });
+}
+
+listen("titik1",1);
+listen("titik2",2);
+listen("titik3",3);
+
+window.exportCSV=function(){
+  let csv="Waktu,Titik,CO,CO2\n";
+  logData.forEach(r=>csv+=`${r.time},${r.titik},${r.co},${r.co2}\n`);
+  const blob=new Blob([csv],{type:"text/csv"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="data.csv";a.click();
+};
+
+window.toggleMode=function(){
+  document.getElementById("body").classList.toggle("dark");
+};
+
+</script>
 
 </body>
 </html>
